@@ -19,6 +19,13 @@
 
 演示包含任务创建、模拟独立研究与选择性辩论、动态专家组、暂停恢复、定向干预、资料追加、方案评价、报告导出及模拟故障恢复。原型使用合成数据和浏览器状态；请勿输入真实 API Key 或敏感信息。自定义任务并不产生真实模型分析结果。
 
+
+### Online demo / 在线体验
+
+GitHub Pages (static prototype): https://lisbeth-lin.github.io/PolyMind/ — available after Pages deployment succeeds.
+
+The root landing page redirects to the canonical `prototype/index.html`. To enable hosting, select **Settings → Pages → Deploy from a branch → main → / (root) → Save**. The demo is entirely browser-side and does not call live models.
+
 ## Architecture / 目标架构
 
 - **Multi-Agent Orchestration**：LangGraph、Agent Registry、议题调度、动态 Panel、双层 Loop、稳定 Plan Snapshot。
