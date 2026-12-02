@@ -2,7 +2,50 @@
 (()=>{
 const steps=[['独立研究','三位专家独立分析任务，不提前共享彼此观点。',[0,1,2],'等待观点','Initial opinions × 3'],['争议识别','主持人提取观点冲突、关键假设和证据缺口。',[],'识别议题','Issue list'],['动态调度','根据议题与证据缺口，选择最相关的专家组。',[0,1],'委派任务','Dynamic panel'],['多轮审议','相关专家质疑、回应并修订方案；保留未解决的分歧。',[0,1],'提议修订','Plan draft V1'],['用户干预','用户可以补充材料、追问指定专家或调整评价标准。',[2],'应用干预','Context V1'],['决策报告','检查硬约束、评价候选方案，并保留风险与不确定性。',[],'综合评价','Decision report']];
 const views=[['DELIBERATION','每个观点都有位置。','在同一个审议记录中查看论点、质疑、引用及主持人的阶段小结。',[['PROPOSER','建议先试点，再扩展完整产品。'],['SKEPTIC','留存假设尚未得到行为证据支持。'],['MODERATOR','保留未决争议，安排后续验证。']],'Round 01','动态专家组 · 模拟审议'],['EVIDENCE','结论必须可以追溯。','按来源组织证据，区分访谈意愿、成本估算与尚未验证的假设。',[['S-01','合成学生访谈摘要 · 可用'],['S-02','合成产品验证预算 · 可用'],['GAP','缺少连续两周的真实行为数据。']],'02 sources','示例材料 · 非真实调研'],['VERSIONS','每次修订都保留记录。','查看方案版本与修订理由，而不是直接覆盖历史判断。',[['V0','完整 App、轻量试点、最小验证。'],['V1','优先验证用户留存及投入约束。'],['NEXT','补充真实验证结果后再评价。']],'Draft V1','版本记录示意'],['TRACE','运行过程可被检查。','观察运行状态、版本、调用计数与检查点；正式系统的持久化恢复尚待实现。',[['EVENT','panel.assigned'],['CHECKPOINT','CP-01 · 模拟检查点'],['BUDGET','模型调用和 Token 为模拟值。']],'Paused','事件追踪示意'],['REPORT','保留不确定性。','将候选、硬约束、证据、评分和未决事项整合为可读报告。',[['A','完整 App · 成本待核实'],['B','轻量试点 · 验证需求'],['NEXT','补充留存证据后复评，不执行高风险决策。']],'Conditional','合成报告示意']];
-const $=id=>document.getElementById(id);let step=0;function setStep(i){step=i;const s=steps[i];$('step-number').textContent='STEP 0'+(i+1)+' / 06';$('step-title').textContent=s[0];$('step-text').textContent=s[1];$('mod-label').textContent=s[3];$('step-output').textContent=s[4];document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===i)));document.querySelectorAll('[data-agent]').forEach(b=>{const on=s[2].includes(Number(b.dataset.agent));b.classList.toggle('active',on);b.querySelector('small').textContent=on?'ACTIVE':'STANDBY'});$('step-prev').disabled=i===0;$('step-next').textContent=i===5?'重新开始 ↻':'下一步 →'}
-function setView(i){const v=views[i];$('feature-kicker').textContent='VIEW 0'+(i+1)+' / '+v[0];$('feature-title').textContent=v[1];$('feature-text').textContent=v[2];$('feature-stat').textContent=v[4];$('feature-detail').textContent=v[5];const wrap=$('feature-rows');wrap.replaceChildren();for(const r of v[3]){const line=document.createElement('div');line.className='feature-row';for(const item of r){const span=document.createElement('span');span.textContent=item;line.append(span)}wrap.append(line)}document.querySelectorAll('[data-feature]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.feature)===i)))}
-document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>setStep(Number(b.dataset.step))));$('step-prev').addEventListener('click',()=>setStep(Math.max(0,step-1)));$('step-next').addEventListener('click',()=>setStep((step+1)%steps.length));document.querySelectorAll('[data-feature]').forEach(b=>b.addEventListener('click',()=>setView(Number(b.dataset.feature))));if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ob=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('is-pending');ob.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section-head').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal','is-pending');ob.observe(el)}})}
+const $=id=>document.getElementById(id);let step=0,view=0;function setStep(i){step=i;const s=steps[i];$('step-number').textContent='STEP 0'+(i+1)+' / 06';$('step-title').textContent=s[0];$('step-text').textContent=s[1];$('mod-label').textContent=s[3];$('step-output').textContent=s[4];document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===i)));document.querySelectorAll('[data-agent]').forEach(b=>{const on=s[2].includes(Number(b.dataset.agent));b.classList.toggle('active',on);b.querySelector('small').textContent=on?'ACTIVE':'STANDBY'});$('step-prev').disabled=i===0;$('step-next').textContent=i===5?'重新开始 ↻':'下一步 →'}
+function setView(i){view=i;const v=views[i];$('feature-kicker').textContent='VIEW 0'+(i+1)+' / '+v[0];$('feature-title').textContent=v[1];$('feature-text').textContent=v[2];$('feature-stat').textContent=v[4];$('feature-detail').textContent=v[5];const wrap=$('feature-rows');wrap.replaceChildren();for(const r of v[3]){const line=document.createElement('div');line.className='feature-row';for(const item of r){const span=document.createElement('span');span.textContent=item;line.append(span)}wrap.append(line)}document.querySelectorAll('[data-feature]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.feature)===i)))}
+// Independent, viewport-aware autoplay controllers. No simulated Run is started.
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const hoverable=matchMedia('(hover: hover) and (pointer: fine)');
+function makeAutoplay({region,panel,toggle,live,interval,advance}){
+  let playing=!reduced.matches,visible=false,hover=false,timer=null;
+  const clear=()=>{if(timer!==null){clearTimeout(timer);timer=null}};
+  function refresh(){
+    clear();
+    toggle.disabled=false;
+    toggle.setAttribute('aria-pressed',String(playing));
+    toggle.textContent=playing?'暂停演示':'播放演示';
+    const active=playing&&visible&&!document.hidden&&!hover;
+    live.setAttribute('aria-live',active?'off':'polite');
+    if(active)timer=setTimeout(()=>{
+      timer=null;advance();refresh();
+      if(!reduced.matches&&typeof panel.animate==='function')panel.animate([{opacity:.65},{opacity:1}],{duration:260,easing:'ease-out'});
+    },interval);
+  }
+  function pause(){playing=false;refresh()}
+  toggle.addEventListener('click',()=>{playing=!playing;refresh()});
+  region.addEventListener('pointerenter',e=>{if(hoverable.matches&&e.pointerType==='mouse'){hover=true;refresh()}});
+  region.addEventListener('pointerleave',()=>{if(hover){hover=false;refresh()}});
+  region.addEventListener('focusin',e=>{if(e.target!==toggle&&playing)pause()});
+  document.addEventListener('visibilitychange',refresh);
+  reduced.addEventListener('change',e=>{if(e.matches)pause()});
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){if(entry.target===panel){visible=entry.isIntersecting&&entry.intersectionRatio>=.15;refresh()}}
+    },{threshold:[0,.15]});
+    observer.observe(panel);
+  }else{
+    const measure=()=>{const r=panel.getBoundingClientRect();const h=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));const next=r.height>0&&h/r.height>=.15;if(next!==visible){visible=next;refresh()}};
+    window.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure);measure();
+  }
+  refresh();
+  return {pause};
+}
+const workflow=makeAutoplay({region:$('process'),panel:document.querySelector('.process-panel'),toggle:$('step-autoplay'),live:$('step-text'),interval:4000,advance:()=>setStep((step+1)%steps.length)});
+const features=makeAutoplay({region:$('demo'),panel:document.querySelector('.feature-view'),toggle:$('feature-autoplay'),live:document.querySelector('.feature-body'),interval:5000,advance:()=>setView((view+1)%views.length)});
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{workflow.pause();setStep(Number(b.dataset.step))}));
+$('step-prev').addEventListener('click',()=>{workflow.pause();setStep(Math.max(0,step-1))});
+$('step-next').addEventListener('click',()=>{workflow.pause();setStep((step+1)%steps.length)});
+document.querySelectorAll('[data-feature]').forEach(b=>b.addEventListener('click',()=>{features.pause();setView(Number(b.dataset.feature))}));
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ob=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('is-pending');ob.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section-head').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal','is-pending');ob.observe(el)}})}
 })();
