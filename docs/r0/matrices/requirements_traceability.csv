@@ -1,0 +1,35 @@
+﻿Requirement ID,Priority,需求,负责模块,研发阶段,拟议验收条件,测试ID,状态,R0 Contract,Implementation gate
+FR-01,P0,账号与个人工作区,Auth / Session,R1/R4,创建、查询、删除；跨账号所有接口、SSE、导出、源文件拒绝；删除立即撤销,"TC-01,TC-14",未实施/待验证,CT-04/08/09,NOT_RUN
+FR-02,P0,新建议题与配置,Session / Admission,R1,标题/描述长度、目标、硬约束、评分权重、轮次、预算、绑定；重复启动只创建一Run,"TC-01,TC-02",未实施/待验证,CT-04/09/11,NOT_RUN
+FR-03,P0,材料导入与管理,Evidence / Parse Job,R1/R4,PDF DOCX MD TXT，扫描失败提示，MIME/压缩限制，来源定位，删除及重试,TC-03,未实施/待验证,CT-08/09,NOT_RUN
+FR-04,P0,研究来源设置,Tool Gateway,R2/R4,uploads_only禁止外部搜索；未配置显式置灰；搜索失败降级不伪造,TC-04,未实施/待验证,CT-08/10,NOT_RUN
+FR-05,P0,默认角色配置,Agent Registry,R1,三专家+固定主持；每角色权限与绑定可查；用户不能任意创建专家,TC-05,未实施/待验证,CT-02/10,NOT_RUN
+FR-06,P0,独立观点生成,Independent Barrier,R1,上下文清单证明互不可见；同时发布；缺席不冒充；降级需确认,"TC-05,TC-06",未实施/待验证,CT-01/02/03,NOT_RUN
+FR-07,P0,关键分歧识别,Issue Scheduler,R2,合并/排序/依赖；FAST_PASS有原因；关键未知不快通；超量登记,TC-07,未实施/待验证,CT-03/09,NOT_RUN
+FR-08,P0,受控辩论调度,Stage Graph / Panel,R2,按议题动态选择角色；全局轮数≤3；快照一致；少数派保留,"TC-07,TC-08",未实施/待验证,CT-01/03/07,NOT_RUN
+FR-09,P0,实时辩论室,SSE / Web,R3,显示焦点、角色、公开发言、引用、状态、费用与轮次；重连无重复,TC-09,未实施/待验证,CT-06,NOT_RUN
+FR-10,P0,暂停与恢复,Control / Journal,R3,先ACK再安全点确认；同thread恢复；无重复提交；停止不再新调用,"TC-10,TC-15",未实施/待验证,CT-04/05/07,NOT_RUN
+FR-11,P0,定向干预,Command / Context,R3,目标角色、命令ID、有效版本；重发只生效一次；相关问题回应可追踪,TC-11,未实施/待验证,CT-05/08,NOT_RUN
+FR-12,P0,追加材料,Source / Context,R3,解析成功才生效，新context版本；旧意见不改写；受影响评估stale,TC-12,未实施/待验证,CT-05/09/11,NOT_RUN
+FR-13,P0,总结与导出,Report / Decision,R2/R3,Markdown；约束矩阵、候选、推荐/无法推荐、少数派、证据、行动；partial与版本,"TC-08,TC-13",未实施/待验证,CT-06/09/11,NOT_RUN
+FR-14,P0,成本与限制,Budget Gate,R2/R3,并发reserve不超配置；重试计入；未知费用明确；耗尽无新调用,TC-16,未实施/待验证,CT-07/10,NOT_RUN
+FR-15,P0,运行历史和恢复,Event Store / Journal,R3,崩溃前后恢复；旧worker fencing；SSE补齐；终态继续创建子Run,"TC-09,TC-15",未实施/待验证,CT-06/07,NOT_RUN
+FR-16,P1,自定义 Agent,Agent Registry extension,后续,未纳入首发；角色冲突/工具权限/模型绑定验证,未设计实施测试,未实施/待验证,CT-02/10,DEFERRED
+FR-17,P1,议题关系图,Issue visualization,后续,未纳入首发；首发列表展示状态和依赖,未设计实施测试,未实施/待验证,CT-03/09,DEFERRED
+FR-18,P1,多格式导出与分享,Export / Share,后续,未纳入首发；权限与有效期需评审,未设计实施测试,未实施/待验证,CT-06/08,DEFERRED
+FR-19,P0,模型连接与角色绑定,Model Router / Probe,R4,云端、本地、混合真模型；Key不回显；错误连接拒绝；撤销不切换,TC-17,未实施/待验证,CT-08/10,NOT_RUN
+FR-20,P0,评价标准与优选方案,Decision Engine,R2,FAIL排除；UNKNOWN不无条件推荐；null区间；领先/并列；变更重评,"TC-08,TC-18",未实施/待验证,CT-09/11,NOT_RUN
+FR-21,P0,部署与数据出域控制,Egress Guard / Compose,R4,断网本地完整运行；混合摘要传播、外部遥测、恶意URL阻断,TC-19,未实施/待验证,CT-08/13,NOT_RUN
+NFR-01,P0,创建API性能,API,R5,固定环境100次请求，p95<1.5s，不含模型,TC-20,未实施/待验证,CT-06/13,NOT_RUN
+NFR-02,P0,事件渲染延迟,SSE / Web,R5,事件提交到渲染p95<2s，不含模型计算,TC-20,未实施/待验证,CT-06/13,NOT_RUN
+NFR-03,P0,安全点暂停,Control Gate,R3,记录requested/confirmed；不启动新调用；等待在途完成或超时,TC-10,未实施/待验证,CT-04/05/07,NOT_RUN
+NFR-04,P0,事件去重,Event Store / Web,R3,100次重连/刷新回归无重复卡片；snapshot/cursor一致,TC-09,未实施/待验证,CT-06,NOT_RUN
+NFR-05,P0,运行预算,Budget Gate,R3,轮次/调用/token/金额/时间限制；并发预留与未知费用,TC-16,未实施/待验证,CT-07/10,NOT_RUN
+NFR-06,P0,资源隔离,Auth / Repository,R4,跨账号访问及文件枚举均失败,TC-14,未实施/待验证,CT-08,NOT_RUN
+NFR-07,P0,审计事件,Event / Trace,R3,关键动作可追溯且不泄露密钥；命令状态与effective_seq一致,"TC-11,TC-15",未实施/待验证,CT-06/07/08,NOT_RUN
+NFR-08,P0,本地无外发、密钥不回显,Egress / Secrets,R4,网络捕获无外部请求；日志/事件/报告/前端无密钥,"TC-17,TC-19",未实施/待验证,CT-08/10,NOT_RUN
+NFR-09,P0,连接失败与本地资源,Model Router / Budget,R4,超时/OOM/限额；保存进度；不回退云端,"TC-17,TC-16",未实施/待验证,CT-07/10,NOT_RUN
+ADD-01,P0,可复现评测,Evaluation Harness,R5,FIXTURE/REPLAY/LIVE区分，隔离标签、固定实验配置、失败纳入统计,TC-21,未实施/待验证,CT-12,NOT_RUN
+ADD-02,P0,生产恢复与发布,Journal / CI / Runbook,R5,恢复演练、许可审查、secret scan、制品与镜像、发布门禁,"TC-15,TC-22",未实施/待验证,CT-07/13,NOT_RUN
+ADD-03,P0,基础Skill注册,Skill Registry,R2,版本冻结、不可提升权限；恶意skill拒绝，输出合同验证,TC-23,未实施/待验证,CT-10,NOT_RUN
+ADD-04,P1,受控MCP扩展,Tool Gateway,后续,可选只读工具；权限、出域和变更审批；不阻塞核心启动,启用前单独验收,未实施/待验证,CT-08/10,DEFERRED
