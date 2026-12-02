@@ -122,3 +122,28 @@
 .streaming-preview .preview-main .line{overflow-wrap:anywhere}
 @media(max-width:650px){.homepage .section{padding-block:74px}.brand-footer{min-height:300px;padding:62px 0 70px}.footer-emboss{font-size:18vw;bottom:0}.footer-brand svg{width:34px;height:34px}.footer-links{gap:10px 18px}.streaming-preview .windowbar>span{font-size:9px;margin-left:0;flex:1 1 150px}.preview-control{font-size:10px}.streaming-preview .stream-line{min-height:100px}}
 @media(prefers-reduced-motion:reduce){.homepage .reveal-wait{opacity:1!important}.homepage .scroll-enter{animation:none!important;opacity:1;transform:none}.stream-line.stream-active p:after{animation:none}}
+
+/* V3.6: material-led roundtable illustration and quieter footer. */
+.homepage .roundtable{border-color:#d1d7cc;background:#fbfbf7;padding:18px 16px 14px;border-radius:9px;box-shadow:0 18px 44px #253a2510}
+.homepage .roundtable-stage{margin:11px 0 10px}
+.homepage .roundtable-svg{overflow:hidden}
+.homepage .table-lines path{stroke:#a6b6a4;stroke-width:1.4;stroke-dasharray:3 6}
+.homepage .table-lines path.is-active{stroke:#315844;stroke-width:2.3;stroke-dasharray:none;stroke-linecap:round}
+.homepage .table-document rect{fill:url(#rt-paper);stroke:#bac6b7;stroke-width:1.15}
+.homepage .table-document .rt-doc-back{fill:#dce4d8;stroke:#bcc9b9}
+.homepage .table-doc-main{font-size:15px;font-weight:650}
+.homepage .table-doc-label{font-size:11px}
+.homepage .seat-chair{fill:url(#rt-chair);stroke:#bbc5b9;stroke-width:1.15}
+.homepage .seat-halo{fill:transparent;stroke:transparent;stroke-width:1.5;transition:fill .3s,stroke .3s}
+.homepage .round-seat.is-active .seat-halo{fill:#dce9db;stroke:#77947d}
+.homepage .round-seat.is-active .seat-chair{fill:#dfe9dd;stroke:#315844;stroke-width:1.6}
+.homepage .round-seat .seat-label{font-size:14px;fill:#465347}
+.homepage .round-seat.is-active .seat-label{fill:#315844}
+.homepage .round-seat .seat-sub{font-size:8.5px;letter-spacing:.03em}
+.homepage .roundtable-note{min-height:96px;padding:13px 4px 14px}
+.homepage .footer-brand-content{gap:18px}
+.homepage .footer-brand{font-size:clamp(23px,3vw,31px);gap:12px}
+.homepage .footer-brand svg{width:42px;height:42px}
+.homepage .footer-brand strong span{font-size:19px}
+.homepage .footer-links{margin:3px 0 6px}
+@media(max-width:650px){.homepage .roundtable{padding:12px 9px 10px}.homepage .roundtable-stage{margin:6px 0}.homepage .roundtable-note{min-height:96px}.homepage .footer-brand svg{width:34px;height:34px}.homepage .footer-brand strong span{font-size:16px}}
