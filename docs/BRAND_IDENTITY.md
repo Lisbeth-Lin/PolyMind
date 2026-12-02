@@ -1,6 +1,6 @@
 # PolyMind 百策 — Brand identity V3.3
 
-- English: Think together. Decide better.
+- English: Think Together. Decide Better.
 - Chinese: 汇百家之长，谋更优之策。
 - One-line definition: AI 专家合议，帮你做决策。
 - Positioning: 一个可观察、可干预的多智能体合议与决策工作台。
