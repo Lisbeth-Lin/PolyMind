@@ -24,7 +24,16 @@
 
 GitHub Pages (static prototype): https://lisbeth-lin.github.io/PolyMind/ — available after Pages deployment succeeds.
 
-The root landing page redirects to the canonical `prototype/index.html`. To enable hosting, select **Settings → Pages → Deploy from a branch → main → / (root) → Save**. The demo is entirely browser-side and does not call live models.
+The root page is now the V3.0 Editorial product website, with direct links to the interactive workspace, architecture case study and evaluation plan. The canonical workspace remains `prototype/index.html`. To enable hosting, select **Settings → Pages → Deploy from a branch → main → / (root) → Save**. The demo is entirely browser-side and does not call live models.
+
+## Website / 网站结构
+
+- [Product homepage](https://lisbeth-lin.github.io/PolyMind/)
+- [Interactive workspace](https://lisbeth-lin.github.io/PolyMind/prototype/index.html)
+- [Engineering case study](https://lisbeth-lin.github.io/PolyMind/architecture/)
+- [Evaluation plan](https://lisbeth-lin.github.io/PolyMind/evaluation/)
+
+V3.0 uses a paper-and-ink design system, local CSS/JS, a six-step interactive workflow illustration, product-view switching, compact issue rows, document-style deliberation and collapsible Inspector tabs. Existing demo runtime is preserved. The architecture and evaluation pages clearly distinguish planned backend work from the simulated frontend.
 
 ## Architecture / 目标架构
 
