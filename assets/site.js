@@ -86,22 +86,27 @@ function setRound(i){
 }
 const roundtable=makeAutoplay({region:$('roundtable'),panel:document.querySelector('.roundtable-stage'),toggle:$('round-autoplay'),live:$('round-live'),interval:2600,advance:()=>setRound((roundIndex+1)%roundScenes.length)});
 $('round-next').addEventListener('click',()=>{roundtable.pause();setRound((roundIndex+1)%roundScenes.length)});
-// One-shot scroll storytelling; content is visible without JS and with reduced motion.
-// Animate individual sections, list rows, and panels; never hide offscreen content permanently.
+// Scroll storytelling: prepare only offscreen elements; a geometry fallback
+// also catches rapid scrolling, deep links and mobile viewport changes.
 function setupReveal(){
-  if(reduced.matches||!('IntersectionObserver' in window))return;
-  const targets=document.querySelectorAll('.section-head,.editorial-grid article,.brand-signature,.product,.process,.view-tabs,.feature-view,.engineering li,.closing > div');
-  const observer=new IntersectionObserver(entries=>{
-    for(const e of entries){
-      if(!e.isIntersecting)continue;
-      if(!reduced.matches)e.target.classList.add('scroll-enter');
-      observer.unobserve(e.target);
-    }
-  },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
-  targets.forEach(el=>{if(el.getBoundingClientRect().top>=window.innerHeight-24)observer.observe(el)});
-  const stop=e=>{if(e.matches){observer.disconnect();targets.forEach(el=>el.classList.remove('scroll-enter'))}};
-  if(typeof reduced.addEventListener==='function')reduced.addEventListener('change',stop);
-  else if(typeof reduced.addListener==='function')reduced.addListener(stop);
+  if(reduced.matches)return;
+  const targets=[...document.querySelectorAll('.section-head,.editorial-grid article,.brand-signature,.product,.process,.view-tabs,.feature-view,.engineering li,.closing > div,.footer-brand-content')];
+  const pending=new Set(targets.filter(el=>el.getBoundingClientRect().top>window.innerHeight+24));
+  let observer=null,watcher=null;
+  const show=el=>{if(!pending.delete(el))return;el.classList.remove('reveal-wait');el.classList.add('scroll-enter');observer?.unobserve(el)};
+  function stop(){if(watcher!==null){clearInterval(watcher);watcher=null}observer?.disconnect();window.removeEventListener('scroll',measure);window.removeEventListener('resize',measure)}
+  function measure(){for(const el of pending){if(el.getBoundingClientRect().top<window.innerHeight-18)show(el)}if(!pending.size)stop()}
+  pending.forEach(el=>el.classList.add('reveal-wait'));
+  if('IntersectionObserver' in window){
+    observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)show(e.target)}if(!pending.size)stop()},{threshold:0,rootMargin:'0px 0px -18px 0px'});
+    pending.forEach(el=>observer.observe(el));
+  }
+  window.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure);
+  if(pending.size)watcher=setInterval(measure,200);
+  measure();
+  const finish=e=>{if(e.matches){for(const el of pending)el.classList.remove('reveal-wait');pending.clear();targets.forEach(el=>el.classList.remove('scroll-enter'));stop()}};
+  if(typeof reduced.addEventListener==='function')reduced.addEventListener('change',finish);
+  else if(typeof reduced.addListener==='function')reduced.addListener(finish);
 }
 setupReveal();
 })();
