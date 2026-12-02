@@ -5,11 +5,11 @@
  const root=document.getElementById('stream-showcase');if(!root)return;
  const $=id=>document.getElementById(id);
  const rows=[...root.querySelectorAll('[data-stream-role]')].map(el=>({el,text:el.querySelector('p'),role:el.dataset.streamRole}));
- if(rows.length!==3||rows.some(r=>!r.text))return;
+ if(rows.length!==4||rows.some(r=>!r.text)||rows.map(r=>r.role).join(',')!=='proposer,skeptic,pragmatist,moderator')return;
  rows.forEach(r=>r.full=Array.from(r.text.textContent));
  const toggle=$('stream-toggle'),restart=$('stream-restart'),result=$('stream-result'),status=$('stream-status'),panel=$('stream-panel'),version=$('stream-version'),runtime=$('stream-runtime');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const labels=['方案专家','质疑专家','主持人'];
+ const labels=['方案专家','质疑专家','执行专家','主持人'];
  let playing=!reduced.matches,visible=false,timer=null,phase=-1,index=0,holding=false,delay=650;
  const clear=()=>{if(timer!==null){clearTimeout(timer);timer=null}};
  const allowed=()=>playing&&visible&&!document.hidden;
@@ -19,7 +19,7 @@
  function reset(){
    clear();phase=-1;index=0;holding=false;delay=650;
    rows.forEach(r=>{r.text.textContent='';rowState(r,true,false)});showResult(false);
-   status.textContent='等待合议';panel.textContent='2 active / 4';version.textContent='Draft V0';runtime.textContent='待开始 · 模拟';
+   status.textContent='等待合议';panel.textContent='3 专家 + 主持人';version.textContent='Draft V0';runtime.textContent='待开始 · 模拟';
  }
  function complete(){
    rows.forEach(r=>{r.text.textContent=r.full.join('');rowState(r,false,false)});showResult(true);
