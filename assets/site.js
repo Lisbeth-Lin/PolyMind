@@ -25,7 +25,7 @@ function makeAutoplay({region,panel,toggle,live,interval,advance}){
       first=false;advance();
       if(!reduced.matches&&typeof panel.animate==='function')panel.animate([{opacity:.65},{opacity:1}],{duration:260,easing:'ease-out'});
       refresh();
-    },first?1200:interval);
+    },first?1000:interval);
   }
   function pause(){playing=false;refresh()}
   function setVisible(next){if(next===visible)return;visible=next;refresh()}
@@ -58,11 +58,50 @@ function makeAutoplay({region,panel,toggle,live,interval,advance}){
   measure();refresh();
   return {pause};
 }
-const workflow=makeAutoplay({region:$('process'),panel:document.querySelector('.process-panel'),toggle:$('step-autoplay'),live:$('step-text'),interval:4000,advance:()=>setStep((step+1)%steps.length)});
-const features=makeAutoplay({region:$('demo'),panel:document.querySelector('.feature-view'),toggle:$('feature-autoplay'),live:document.querySelector('.feature-body'),interval:5000,advance:()=>setView((view+1)%views.length)});
+const workflow=makeAutoplay({region:$('process'),panel:document.querySelector('.process-panel'),toggle:$('step-autoplay'),live:$('step-text'),interval:2400,advance:()=>setStep((step+1)%steps.length)});
+const features=makeAutoplay({region:$('demo'),panel:document.querySelector('.feature-view'),toggle:$('feature-autoplay'),live:document.querySelector('.feature-body'),interval:2800,advance:()=>setView((view+1)%views.length)});
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{workflow.pause();setStep(Number(b.dataset.step))}));
 $('step-prev').addEventListener('click',()=>{workflow.pause();setStep(Math.max(0,step-1))});
 $('step-next').addEventListener('click',()=>{workflow.pause();setStep((step+1)%steps.length)});
 document.querySelectorAll('[data-feature]').forEach(b=>b.addEventListener('click',()=>{features.pause();setView(Number(b.dataset.feature))}));
-if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ob=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('is-pending');ob.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section-head').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal','is-pending');ob.observe(el)}})}
+
+// Hero roundtable: a synthetic six-beat deliberation, not a real agent run.
+const roundScenes=[
+  ['human','你 · 提出问题','想做一个 AI 学习规划 App，应该从哪里开始？','学习规划','App 怎么做？'],
+  ['proposer','方案专家 · 提出候选','先考虑个性化规划功能，再比较产品形态。','候选方案','完整 App'],
+  ['skeptic','质疑专家 · 发现分歧','使用意愿不等于长期留存，还需要行为证据。','关键风险','留存待验证'],
+  ['pragmatist','执行专家 · 权衡可行性','在预算约束下，先做两周轻量试点。','修订方案','轻量试点'],
+  ['moderator','主持人 · 综合推荐','条件推荐：先试点，达到验证阈值后再决定完整开发。','条件推荐','先试点验证'],
+  ['human','你 · 掌握最终决定','可以补充预算、追问专家，或采纳、调整推荐。','下一步','由你决定']
+];
+let roundIndex=0;
+function setRound(i){
+  roundIndex=i;const s=roundScenes[i];
+  $('round-number').textContent=String(i+1).padStart(2,'0')+' / 06';
+  $('round-speaker').textContent=s[1];$('round-message').textContent=s[2];
+  $('round-doc1').textContent=s[3];$('round-doc2').textContent=s[4];
+  document.querySelectorAll('[data-round-seat]').forEach(e=>e.classList.toggle('is-active',e.dataset.roundSeat===s[0]));
+  document.querySelectorAll('[data-round-line]').forEach(e=>e.classList.toggle('is-active',e.dataset.roundLine===s[0]));
+  document.querySelectorAll('[data-round-dot]').forEach(e=>e.classList.toggle('is-active',Number(e.dataset.roundDot)===i));
+}
+const roundtable=makeAutoplay({region:$('roundtable'),panel:document.querySelector('.roundtable-stage'),toggle:$('round-autoplay'),live:$('round-live'),interval:2600,advance:()=>setRound((roundIndex+1)%roundScenes.length)});
+$('round-next').addEventListener('click',()=>{roundtable.pause();setRound((roundIndex+1)%roundScenes.length)});
+// One-shot scroll storytelling; content is visible without JS and with reduced motion.
+// Animate individual sections, list rows, and panels; never hide offscreen content permanently.
+function setupReveal(){
+  if(reduced.matches||!('IntersectionObserver' in window))return;
+  const targets=document.querySelectorAll('.section-head,.editorial-grid article,.brand-signature,.product,.process,.view-tabs,.feature-view,.engineering li,.closing > div');
+  const observer=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(!e.isIntersecting)continue;
+      if(!reduced.matches)e.target.classList.add('scroll-enter');
+      observer.unobserve(e.target);
+    }
+  },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
+  targets.forEach(el=>{if(el.getBoundingClientRect().top>=window.innerHeight-24)observer.observe(el)});
+  const stop=e=>{if(e.matches){observer.disconnect();targets.forEach(el=>el.classList.remove('scroll-enter'))}};
+  if(typeof reduced.addEventListener==='function')reduced.addEventListener('change',stop);
+  else if(typeof reduced.addListener==='function')reduced.addListener(stop);
+}
+setupReveal();
 })();
