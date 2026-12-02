@@ -147,3 +147,6 @@
 .homepage .footer-brand strong span{font-size:19px}
 .homepage .footer-links{margin:3px 0 6px}
 @media(max-width:650px){.homepage .roundtable{padding:12px 9px 10px}.homepage .roundtable-stage{margin:6px 0}.homepage .roundtable-note{min-height:96px}.homepage .footer-brand svg{width:34px;height:34px}.homepage .footer-brand strong span{font-size:16px}}
+
+/* Echo the staggered Hero slogan with a restrained second-line indent. */
+.hero-description .hero-description-offset{display:inline-block;max-width:100%;box-sizing:border-box;padding-inline-start:clamp(12px,2vw,28px);vertical-align:top}
