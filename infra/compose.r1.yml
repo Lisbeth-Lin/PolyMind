@@ -1,0 +1,41 @@
+# Candidate only. Do not expose this preview to the public internet.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: polymind
+      POSTGRES_PASSWORD: ${POLYMIND_DB_PASSWORD:?set a local database password}
+      POSTGRES_DB: polymind
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U polymind -d polymind']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - r1_pg:/var/lib/postgresql/data
+  api:
+    build:
+      context: ..
+      dockerfile: infra/r1.Dockerfile
+    environment:
+      DATABASE_URL: ${POLYMIND_DATABASE_URL:?set PostgreSQL URL using db service host}
+    command: [sh, -c, 'alembic -c infra/alembic-r1.ini upgrade head && uvicorn services.api.main:app --host 0.0.0.0 --port 8000']
+    ports: ['127.0.0.1:8000:8000']
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/r1.Dockerfile
+    environment:
+      DATABASE_URL: ${POLYMIND_DATABASE_URL:?set PostgreSQL URL using db service host}
+    command: [python, -m, services.worker.main]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  r1_pg: {}

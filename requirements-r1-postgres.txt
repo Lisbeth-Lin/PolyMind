@@ -1,0 +1,3 @@
+-r requirements-r1-preview.txt
+# Provisional range; actual resolution/lock and Python 3.12 validation required.
+psycopg[binary]>=3.2,<4
